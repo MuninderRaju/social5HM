@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TET Paper-2 Social History - Part 5 (Hindi)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #fff8e1; padding: 20px; line-height: 1.6; }
+        .container { max-width: 900px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #795548, #a1887f); color: white; padding: 25px; text-align: center; }
+        .timer-bar { background: #d7ccc8; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #bcaaa4; position: sticky; top: 0; z-index: 100; }
+        .quiz-body { padding: 25px; }
+        .question-card { margin-bottom: 30px; padding: 20px; border: 1px solid #eee; border-radius: 10px; background: #fff; border-left: 5px solid #795548; }
+        .question-text { font-size: 1.1rem; font-weight: 600; margin-bottom: 15px; color: #333; }
+        .option-item { margin-bottom: 10px; }
+        .option-item label { display: block; padding: 12px; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+        .option-item label:hover { background: #fff8e1; border-color: #795548; }
+        #submit-btn { width: 100%; padding: 15px; background: #795548; color: white; border: none; border-radius: 8px; font-size: 1.2rem; cursor: pointer; font-weight: bold; }
+        #result-section { display: none; padding: 30px; text-align: center; }
+        .score-circle { width: 150px; height: 150px; border-radius: 50%; background: #795548; color: white; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 20px auto; font-weight: bold; }
+        .review-card { padding: 20px; margin-bottom: 20px; border-radius: 10px; text-align: left; border: 1px solid #ddd; }
+        .correct-card { border-left: 5px solid #28a745; background: #f4fff6; }
+        .wrong-card { border-left: 5px solid #dc3545; background: #fff5f5; }
+        .footer { background: #333; color: white; padding: 20px; text-align: center; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>TET पेपर-2: सामाजिक अध्ययन (इतिहास)</h1>
+        <p>भाग 5: प्राचीन सभ्यताएं - वैदिक काल - जैन और बौद्ध धर्म</p>
+    </div>
+
+    <div class="timer-bar">
+        <div id="timer" style="font-weight: bold; color: #3e2723; font-size: 1.2rem;">शेष समय: 30:00</div>
+        <div id="q-counter">प्रश्न संख्या: 30</div>
+    </div>
+
+    <div class="quiz-body" id="quiz-area">
+        <form id="quizForm">
+            <div id="questions-container"></div>
+            <button type="button" id="submit-btn" onclick="submitQuiz()">परिणाम जमा करें / Submit Results</button>
+        </form>
+    </div>
+
+    <div id="result-section">
+        <h2 style="color: #795548;">इतिहास भाग 5 पूरा हुआ!</h2>
+        <div class="score-circle" id="score-val">0%</div>
+        <p id="marks-summary" style="margin-bottom: 20px; font-size: 1.2rem;"></p>
+        <div id="review-container"></div>
+        <button onclick="location.reload()" style="padding: 10px 20px; cursor:pointer; background:#333; color:white; border:none; border-radius:5px;">पुनः प्रयास करें / Restart Quiz</button>
+    </div>
+
+    <div class="footer">
+        <p><strong>तैयारकर्ता: ए. मुनिंदर राजू</strong></p>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "सिंधु घाटी सभ्यता में पाया गया विशाल स्नानागार (Great Bath) कहाँ स्थित है?", options: ["हड़प्पा", "मोहनजोदड़ो (Mohenjo-daro)", "लोथल", "कालीबंगन"], correct: 1 },
+        { q: "सिंधु घाटी सभ्यता किस काल से संबंधित है?", options: ["पाषाण युग", "लौह युग", "कांस्य युग (Bronze Age)", "नवपाषाण युग"], correct: 2 },
+        { q: "सिंधु के लोगों का किस देश के साथ व्यापारिक संबंध था?", options: ["मिस्र", "मेसोपोटामिया (Mesopotamia)", "चीन", "यूनान"], correct: 1 },
+        { q: "सिंधु सभ्यता के किस शहर में 'गोदीवाड़ा' (Dockyard) पाया गया था?", options: ["हड़प्पा", "लोथल (Lothal)", "धोलावीरा", "सुरकोटदा"], correct: 1 },
+        { q: "चारों वेदों में सबसे प्राचीन वेद कौन सा है?", options: ["यजुर्वेद", "सामवेद", "ऋग्वेद (Rig Veda)", "अथर्ववेद"], correct: 2 },
+        { q: "ऋग्वैदिक काल में लोगों का मुख्य व्यवसाय क्या था?", options: ["कृषि", "पशुपालन (Cattle rearing)", "व्यापार", "हस्तशिल्प"], correct: 1 },
+        { q: "जैन धर्म में कुल कितने तीर्थंकर हुए हैं?", options: ["12", "23", "24", "10"], correct: 2 },
+        { q: "जैन धर्म के प्रथम तीर्थंकर कौन थे?", options: ["पार्श्वनाथ", "वर्धमान महावीर", "ऋषभनाथ (Rishabhanatha)", "अरिष्टनेमि"], correct: 2 },
+        { q: "गौतम बुद्ध को ज्ञान की प्राप्ति कहाँ हुई थी?", options: ["सारनाथ", "बोधगया (Bodh Gaya)", "लुम्बिनी", "कुशीनगर"], correct: 1 },
+        { q: "बौद्ध धर्म के पवित्र ग्रंथों को क्या कहा जाता है?", options: ["अंग", "त्रिपिटक (Tripitakas)", "वेद", "उपनिषद"], correct: 1 },
+        { q: "बुद्ध ने अपना प्रथम उपदेश कहाँ दिया था?", options: ["बोधगया", "सारनाथ (Sarnath)", "श्रावस्ती", "पाटलिपुत्र"], correct: 1 },
+        { q: "परंपरा के अनुसार जैन धर्म के संस्थापक कौन हैं?", options: ["ऋषभदेव (Rishabhadev)", "महावीर", "गौतम", "अशोक"], correct: 0 },
+        { q: "वर्धमान महावीर का जन्म कहाँ हुआ था?", options: ["पावापुरी", "कुण्डग्राम (Kundagrama)", "लुम्बिनी", "वैशाली"], correct: 1 },
+        { q: "बौद्ध धर्म में 'निर्वाण' का क्या अर्थ है?", options: ["जन्म-मरण के चक्र से मुक्ति", "मृत्यु", "स्वर्ग", "धन"], correct: 0 },
+        { q: "सत्यमेव जयते शब्द किस उपनिषद से लिया गया है?", options: ["कठोपनिषद", "मुण्डकोपनिषद (Mundaka Upanishad)", "ईशोपनिषद", "बृहदारण्यक उपनिषद"], correct: 1 },
+        { q: "गायत्री मंत्र किस वेद में मिलता है?", options: ["ऋग्वेद (Rig Veda)", "सामवेद", "यजुर्वेद", "अथर्ववेद"], correct: 0 },
+        { q: "जैन धर्म के पांच महाव्रतों में 'अपरिग्रह' का क्या अर्थ है?", options: ["अहिंसा", "चोरी न करना", "संपत्ति का संचय न करना (Non-possession)", "सत्य"], correct: 2 },
+        { q: "बौद्ध धर्म के संप्रदाय कौन से हैं?", options: ["श्वेतांबर और दिगंबर", "हीनयान और महायान", "वैष्णव और शैव", "कोई नहीं"], correct: 1 },
+        { q: "सिंधु के लोग किस देवता की पूजा करते थे?", options: ["इंद्र", "पशुपति (Pashupati)", "विष्णु", "वरुण"], correct: 1 },
+        { q: "हड़प्पा सभ्यता की खोज किसने की थी?", options: ["आर.डी. बनर्जी", "दयाराम साहनी (Daya Ram Sahni)", "जॉन मार्शल", "मोर्टिमर व्हीलर"], correct: 1 },
+        { q: "आर्य शब्द का क्या अर्थ है?", options: ["योद्धा", "पुजारी", "कुलीन/सभ्य व्यक्ति (Noble/Civilized)", "किसान"], correct: 2 },
+        { q: "वर्णाश्रम धर्मों में प्रथम अवस्था कौन सी है?", options: ["गृहस्थाश्रम", "ब्रह्मचर्य (Brahmacharya)", "वानप्रस्थाश्रम", "संन्यासाश्रम"], correct: 1 },
+        { q: "भारतीय संगीत का मूल स्रोत कौन सा वेद है?", options: ["ऋग्वेद", "सामवेद (Sama Veda)", "यजुर्वेद", "अथर्ववेद"], correct: 1 },
+        { q: "सिंधु के लोगों को किस जानवर का ज्ञान नहीं था?", options: ["बैल", "हाथी", "घोड़ा (Horse)", "बकरी"], correct: 2 },
+        { q: "बुद्ध के बचपन का नाम क्या था?", options: ["राहुल", "सिद्धार्थ (Siddhartha)", "वर्धमान", "शुद्धोधन"], correct: 1 },
+        { q: "सिंधु सभ्यता किस नदी के तट पर विकसित हुई थी?", options: ["गंगा", "सिंधु (Indus)", "यमुना", "नर्मदा"], correct: 1 },
+        { q: "बौद्ध धर्म में 'अष्टांगिक मार्ग' क्या दर्शाते हैं?", options: ["युद्ध नीति", "जीवन जीने का सही मार्ग (Right way of living)", "राजनीति", "पूजा के तरीके"], correct: 1 },
+        { q: "ऋग्वेद में कितने सूक्त (Hymns) हैं?", options: ["1000", "1028", "1500", "2000"], correct: 1 },
+        { q: "जैन धर्म के संप्रदाय कौन से हैं?", options: ["हीनयान और महायान", "श्वेतांबर और दिगंबर", "वीरशैव", "कोई नहीं"], correct: 1 },
+        { q: "बुद्ध की मृत्यु (महापरिनिर्वाण) कहाँ हुई थी?", options: ["लुम्बिनी", "वैशाली", "कुशीनगर (Kushinagar)", "पाटलिपुत्र"], correct: 2 }
+    ];
+
+    function renderQuestions() {
+        const container = document.getElementById('questions-container');
+        questions.forEach((q, index) => {
+            let optionsHtml = q.options.map((opt, i) => `
+                <div class="option-item">
+                    <label><input type="radio" name="q${index}" value="${i}"> ${opt}</label>
+                </div>
+            `).join('');
+            container.innerHTML += `<div class="question-card"><div class="question-text">${index + 1}. ${q.q}</div>${optionsHtml}</div>`;
+        });
+    }
+
+    function submitQuiz() {
+        let score = 0;
+        let reviewHtml = "";
+        questions.forEach((q, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const userAns = selected ? parseInt(selected.value) : -1;
+            const isCorrect = userAns === q.correct;
+            if (isCorrect) score++;
+            reviewHtml += `<div class="review-card ${isCorrect ? 'correct-card' : 'wrong-card'}">
+                <p><strong>प्रश्न ${index + 1}:</strong> ${q.q}</p>
+                <p>आपका उत्तर: ${userAns === -1 ? 'चयन नहीं किया' : q.options[userAns]}</p>
+                ${!isCorrect ? `<p style="color:green; font-weight:bold;">सही उत्तर: ${q.options[q.correct]}</p>` : ''}
+            </div>`;
+        });
+        document.getElementById('quiz-area').style.display = 'none';
+        document.getElementById('result-section').style.display = 'block';
+        document.getElementById('score-val').innerText = `${((score/30)*100).toFixed(1)}%`;
+        document.getElementById('marks-summary').innerText = `आपने 30 में से ${score} अंक प्राप्त किए।`;
+        document.getElementById('review-container').innerHTML = reviewHtml;
+        window.scrollTo(0,0);
+    }
+
+    window.onload = renderQuestions;
+</script>
+</body>
+</html>
